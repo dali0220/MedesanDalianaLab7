@@ -1,27 +1,42 @@
 using System;
 using MedesanDalianaLab7.Models;
 
-namespace MedesanDalianaLab7;
-
-public partial class ListPage : ContentPage
+namespace MedesanDalianaLab7
 {
-    public ListPage()
+    public partial class ListPage : ContentPage
     {
-        InitializeComponent();
-    }
+        public ListPage()
+        {
+            InitializeComponent();
+        }
 
-    private async void OnSaveButtonClicked(object sender, EventArgs e)
-    {
-        var slist = (ShopList)BindingContext;
-        slist.Date = DateTime.UtcNow;
-        await App.Database.SaveShopListAsync(slist);
-        await Navigation.PopAsync();
-    }
+        async void OnChooseButtonClicked(object sender, EventArgs e)
+        {
+            await Navigation.PushAsync(new ProductPage((ShopList)BindingContext)
+            {
+                BindingContext = new Product()
+            });
+        }
 
-    private async void OnDeleteButtonClicked(object sender, EventArgs e)
-    {
-        var slist = (ShopList)BindingContext;
-        await App.Database.DeleteShopListAsync(slist);
-        await Navigation.PopAsync();
+        private async void OnSaveButtonClicked(object sender, EventArgs e)
+        {
+            var shopList = (ShopList)BindingContext;
+            await App.Database.SaveShopListAsync(shopList);
+            await Navigation.PopAsync();
+        }
+
+        private async void OnDeleteButtonClicked(object sender, EventArgs e)
+        {
+            var shopList = (ShopList)BindingContext;
+            await App.Database.DeleteShopListAsync(shopList);
+            await Navigation.PopAsync();
+        }
+
+        protected override async void OnAppearing()
+        {
+            base.OnAppearing();
+            var shopList = (ShopList)BindingContext;
+            listView.ItemsSource = await App.Database.GetListProductsAsync(shopList.ID);
+        }
     }
 }

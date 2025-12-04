@@ -1,38 +1,41 @@
-using System;
+using Microsoft.Maui.Controls;
 using MedesanDalianaLab7.Models;
+using System;
 
-namespace MedesanDalianaLab7;
-
-public partial class ListEntryPage : ContentPage
+namespace MedesanDalianaLab7
 {
-    public ListEntryPage()
+    public partial class ListEntryPage : ContentPage
     {
-        InitializeComponent();
-    }
-
-    protected override async void OnAppearing()
-    {
-        base.OnAppearing();
-        listView.ItemsSource = await App.Database.GetShopListsAsync();
-    }
-
-    private async void OnShopListAddedClicked(object sender, EventArgs e)
-    {
-        await Navigation.PushAsync(new ListPage
+        public ListEntryPage()
         {
-            BindingContext = new ShopList()
-        });
-    }
+            InitializeComponent();
+        }
 
-    private async void OnListViewItemSelected(object sender, SelectedItemChangedEventArgs e)
-    {
-        if (e.SelectedItem != null)
+        protected override async void OnAppearing()
+        {
+            base.OnAppearing();
+            
+            listView.ItemsSource = await App.Database.GetShopListsAsync();
+        }
+
+        private async void OnShopListAddedClicked(object sender, EventArgs e)
         {
             await Navigation.PushAsync(new ListPage
             {
-                BindingContext = e.SelectedItem as ShopList
+                BindingContext = new ShopList()
             });
-            listView.SelectedItem = null;
+        }
+
+        private async void OnListViewItemSelected(object sender, SelectedItemChangedEventArgs e)
+        {
+            if (e.SelectedItem != null)
+            {
+                await Navigation.PushAsync(new ListPage
+                {
+                    BindingContext = e.SelectedItem as ShopList
+                });
+                ((ListView)sender).SelectedItem = null;
+            }
         }
     }
 }

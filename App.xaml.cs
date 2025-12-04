@@ -1,32 +1,37 @@
-﻿using System;
+﻿using Microsoft.Maui;
+using Microsoft.Maui.Controls;
+using Microsoft.Maui.Storage;
 using MedesanDalianaLab7.Data;
 using System.IO;
 
-namespace MedesanDalianaLab7;
-
-public partial class App : Application
+namespace MedesanDalianaLab7
 {
-    static ShoppingListDatabase? database;
-
-    public static ShoppingListDatabase Database
+    public partial class App : Application
     {
-        get
+        private static ShoppingListDatabase? database;
+
+        public App()
         {
-            if (database == null)
-            {
-                database = new ShoppingListDatabase(
-                    Path.Combine(
-                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                        "ShoppingList.db3"));
-            }
-
-            return database;
+            InitializeComponent();
         }
-    }
 
-    public App()
-    {
-        InitializeComponent();
-        MainPage = new AppShell();
+        protected override Window CreateWindow(IActivationState? activationState)
+        {
+            return new Window(new AppShell());
+        }
+
+        public static ShoppingListDatabase Database
+        {
+            get
+            {
+                if (database == null)
+                {
+                    database = new ShoppingListDatabase(
+                        Path.Combine(FileSystem.AppDataDirectory, "ShopList.db3"));
+                }
+
+                return database;
+            }
+        }
     }
 }
